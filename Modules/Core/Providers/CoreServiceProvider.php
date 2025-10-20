@@ -46,6 +46,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->register(RouteServiceProvider::class);
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RepositoryServiceProvider::class);
+        $this->app->register(ViewComposerServiceProvider::class);
     }
 
     /**

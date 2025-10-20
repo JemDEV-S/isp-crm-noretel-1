@@ -106,4 +106,21 @@ class UserRepository extends BaseRepository
     {
         return $this->model->where('status', 'active')->get();
     }
+
+    /**
+     * Find user with permissions (eager loading)
+     * Evita N+1 queries al cargar roles y permisos
+     *
+     * @param int $id
+     * @return User
+     */
+    public function findWithPermissions($id)
+    {
+        return $this->model
+            ->with(['roles' => function($query) {
+                $query->where('active', true)
+                      ->with('permissions');
+            }])
+            ->findOrFail($id);
+    }
 }

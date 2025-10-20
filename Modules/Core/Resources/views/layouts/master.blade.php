@@ -584,7 +584,7 @@
                         <i class="fas fa-network-wired"></i> Infraestructura
                     </div>
                     <ul class="nav flex-column">
-                        @if(auth()->user()->canViewModule('network_infrastructure'))
+                        @if(auth()->user()->canViewModule('network-infrastructure'))
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('network-infrastructure.dashboard') ? 'active' : '' }}"
                                href="{{ route('network-infrastructure.dashboard') }}">
@@ -621,6 +621,59 @@
                         @endif
                     </ul>
                 </div>
+
+                <!-- Módulo Inventario -->
+                <div class="sidebar-module-group">
+                    <div class="sidebar-module-title">
+                        <i class="fas fa-boxes"></i> Inventario
+                    </div>
+                    <ul class="nav flex-column">
+                        @if(auth()->user()->canViewModule('inventory'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('inventory.dashboard') ? 'active' : '' }}"
+                               href="{{ route('inventory.dashboard') }}">
+                               <i class="fas fa-warehouse"></i> Inventario
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(auth()->user()->canViewModule('equipment'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('inventory.equipment.*') ? 'active' : '' }}"
+                               href="{{ route('inventory.equipment.index') }}">
+                               <i class="fas fa-wifi"></i> Equipamiento
+                            </a>
+                        </li>
+                        @endif
+                    </ul>
+                </div>
+
+                <!-- Módulo Trabajo de Campo -->
+                <div class="sidebar-module-group">
+                    <div class="sidebar-module-title">
+                        <i class="fas fa-hard-hat"></i> Trabajo de Campo
+                    </div>
+                    <ul class="nav flex-column">
+                        @if(auth()->user()->canViewModule('field-operations'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('field-operations.routes.index') ? 'active' : '' }}"
+                               href="{{ route('field-operations.routes.index') }}">
+                               <i class="fas fa-clipboard-list"></i> Operaciones de Campo
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(auth()->user()->canViewModule('work-orders'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('field-operations.installations.*') ? 'active' : '' }}"
+                               href="{{ route('field-operations.installations.index') }}">
+                               <i class="fas fa-tasks"></i> Órdenes de Trabajo
+                            </a>
+                        </li>
+                        @endif
+                    </ul>
+                </div>
+
                 <!-- Módulo Sistema -->
                 <div class="sidebar-module-group">
                     <div class="sidebar-module-title">

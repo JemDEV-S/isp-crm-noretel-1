@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Core\Repositories\RoleRepository;
 use Modules\Core\Services\PermissionService;
+use Modules\Core\Services\PermissionRegistryService;
 use Modules\Core\Http\Requests\StoreRoleRequest;
 use Modules\Core\Http\Requests\UpdateRoleRequest;
 use Modules\Core\Http\Requests\SyncPermissionsRequest;
@@ -27,17 +28,25 @@ class RoleController extends Controller
     protected $permissionService;
 
     /**
+     * @var PermissionRegistryService
+     */
+    protected $permissionRegistry;
+
+    /**
      * RoleController constructor.
      *
      * @param RoleRepository $roleRepository
      * @param PermissionService $permissionService
+     * @param PermissionRegistryService $permissionRegistry
      */
     public function __construct(
         RoleRepository $roleRepository,
-        PermissionService $permissionService
+        PermissionService $permissionService,
+        PermissionRegistryService $permissionRegistry
     ) {
         $this->roleRepository = $roleRepository;
         $this->permissionService = $permissionService;
+        $this->permissionRegistry = $permissionRegistry;
     }
 
     /**
@@ -74,8 +83,11 @@ class RoleController extends Controller
      */
     public function create()
     {
-        // Obtener lista de módulos y acciones disponibles
-        $modules = $this->getAvailableModules();
+        // Obtener lista de módulos y acciones disponibles desde el registry
+        $discoveredModules = $this->permissionRegistry->discoverPermissions();
+
+        // Aplanar la estructura para compatibilidad con la vista
+        $modules = $this->flattenModulesForView($discoveredModules);
 
         return view('core::roles.create', compact('modules'));
     }
@@ -151,8 +163,11 @@ class RoleController extends Controller
     {
         $role = $this->roleRepository->getRoleWithPermissions($id);
 
-        // Obtener lista de módulos y acciones disponibles
-        $modules = $this->getAvailableModules();
+        // Obtener lista de módulos y acciones disponibles desde el registry
+        $discoveredModules = $this->permissionRegistry->discoverPermissions();
+
+        // Aplanar la estructura para compatibilidad con la vista
+        $modules = $this->flattenModulesForView($discoveredModules);
 
         // Preparar array con permisos actuales para pre-seleccionarlos en el formulario
         $currentPermissions = [];
@@ -329,216 +344,45 @@ class RoleController extends Controller
     }
 
     /**
+     * Aplanar estructura de módulos para compatibilidad con vistas
+     *
+     * Convierte la estructura anidada de permisos a una estructura plana
+     * que sea compatible con las vistas existentes
+     *
+     * @param array $discoveredModules
+     * @return array
+     */
+    private function flattenModulesForView(array $discoveredModules): array
+    {
+        $flattened = [];
+
+        foreach ($discoveredModules as $moduleName => $moduleConfig) {
+            // Si tiene submódulos, aplanarlos
+            if (isset($moduleConfig['modules']) && is_array($moduleConfig['modules'])) {
+                foreach ($moduleConfig['modules'] as $subModuleName => $subModuleConfig) {
+                    $flattened[$subModuleName] = [
+                        'name' => $subModuleConfig['name'],
+                        'actions' => $subModuleConfig['actions'] ?? []
+                    ];
+                }
+            }
+        }
+
+        return $flattened;
+    }
+
+    /**
      * Get available modules and their actions.
+     * DEPRECATED: Use PermissionRegistryService::discoverPermissions() instead
      *
      * @return array
+     * @deprecated This method is deprecated and will be removed in v2.0
      */
     private function getAvailableModules()
     {
-        // En una implementación real, esto podría cargarse desde la base de datos
-        // o ser detectado dinámicamente a partir de las clases del sistema
-
-        return [
-            //___________Billing Modules___________
-            'billing' => [
-                'name' => 'Facturación',
-                'actions' => [
-                    'view' => 'Ver facturas',
-                    'create' => 'Crear facturas',
-                    'edit' => 'Editar facturas',
-                    'delete' => 'Eliminar facturas',
-                    'manage' => 'Gestionar facturas (todos los permisos)'
-                ]
-            ],
-            'invoices' => [
-                'name' => 'Facturas',
-                'actions' => [
-                    'view' => 'Ver facturas',
-                    'create' => 'Crear facturas',
-                    'edit' => 'Editar facturas',
-                    'delete' => 'Eliminar facturas',
-                    'manage' => 'Gestionar facturas (todos los permisos)'
-                ]
-            ],
-            'payments' => [
-                'name' => 'Pagos',
-                'actions' => [
-                    'view' => 'Ver pagos',
-                    'create' => 'Crear pagos',
-                    'edit' => 'Editar pagos',
-                    'delete' => 'Eliminar pagos',
-                    'manage' => 'Gestionar pagos (todos los permisos)'
-                ]
-            ],
-            'credit-notes' => [
-                'name' => 'Notas de Crédito',
-                'actions' => [
-                    'view' => 'Ver notas de crédito',
-                    'create' => 'Crear notas de crédito',
-                    'edit' => 'Editar notas de crédito',
-                    'delete' => 'Eliminar notas de crédito',
-                    'manage' => 'Gestionar notas de crédito (todos los permisos)'
-                ]
-            ],
-            //___________Contract Modules___________
-            'contracts' => [
-                'name' => 'Contratos',
-                'actions' => [
-                    'view' => 'Ver contratos',
-                    'create' => 'Crear contratos',
-                    'edit' => 'Editar contratos',
-                    'delete' => 'Eliminar contratos',
-                    'manage' => 'Gestionar contratos (todos los permisos)'
-                ]
-            ],
-            'installations' => [
-                'name' => 'Instalaciones',
-                'actions' => [
-                    'view' => 'Ver instalaciones',
-                    'create' => 'Crear instalaciones',
-                    'edit' => 'Editar instalaciones',
-                    'delete' => 'Eliminar instalaciones',
-                    'manage' => 'Gestionar instalaciones (todos los permisos)'
-                ]
-            ],
-            'routes' => [
-                'name' => 'Rutas de Instalación',
-                'actions' => [
-                    'view' => 'Ver rutas de instalación',
-                    'create' => 'Crear rutas de instalación',
-                    'edit' => 'Editar rutas de instalación',
-                    'delete' => 'Eliminar rutas de instalación',
-                    'manage' => 'Gestionar rutas de instalación (todos los permisos)'
-                ]
-            ],
-            'slas' => [
-                'name' => 'SLA',
-                'actions' => [
-                    'view' => 'Ver SLA',
-                    'create' => 'Crear SLA',
-                    'edit' => 'Editar SLA',
-                    'delete' => 'Eliminar SLA',
-                    'manage' => 'Gestionar SLA (todos los permisos)'
-                ]
-            ],
-
-            //___________Services Modules___________
-            'services' => [
-                'name' => 'Servicios',
-                'actions' => [
-                    'view' => 'Ver servicios',
-                    'create' => 'Crear servicios',
-                    'edit' => 'Editar servicios',
-                    'delete' => 'Eliminar servicios',
-                    'manage' => 'Gestionar servicios (todos los permisos)'
-                ]
-            ],
-            'plans' => [
-                'name' => 'Planes',
-                'actions' => [
-                    'view' => 'Ver planes',
-                    'create' => 'Crear planes',
-                    'edit' => 'Editar planes',
-                    'delete' => 'Eliminar planes',
-                    'manage' => 'Gestionar planes (todos los permisos)'
-                ]
-            ],
-            'promotions' => [
-                'name' => 'Promociones',
-                'actions' => [
-                    'view' => 'Ver promociones',
-                    'create' => 'Crear promociones',
-                    'edit' => 'Editar promociones',
-                    'delete' => 'Eliminar promociones',
-                    'manage' => 'Gestionar promociones (todos los permisos)'
-                ]
-            ],
-            'additional-services' => [
-                'name' => 'Servicios Adicionales',
-                'actions' => [
-                    'view' => 'Ver servicios adicionales',
-                    'create' => 'Crear servicios adicionales',
-                    'edit' => 'Editar servicios adicionales',
-                    'delete' => 'Eliminar servicios adicionales',
-                    'manage' => 'Gestionar servicios adicionales (todos los permisos)'
-                ]
-            ],
-            //___________Customer Modules___________
-            'customers' => [
-                'name' => 'Clientes',
-                'actions' => [
-                    'view' => 'Ver clientes',
-                    'create' => 'Crear clientes',
-                    'edit' => 'Editar clientes',
-                    'delete' => 'Eliminar clientes',
-                    'manage' => 'Gestionar clientes (todos los permisos)'
-                ]
-            ],
-            //___________Core Modules___________
-            'users' => [
-                'name' => 'Usuarios',
-                'actions' => [
-                    'view' => 'Ver usuarios',
-                    'create' => 'Crear usuarios',
-                    'edit' => 'Editar usuarios',
-                    'delete' => 'Eliminar usuarios',
-                    'manage' => 'Gestionar usuarios (todos los permisos)'
-                ]
-            ],
-            'roles' => [
-                'name' => 'Roles y Permisos',
-                'actions' => [
-                    'view' => 'Ver roles',
-                    'create' => 'Crear roles',
-                    'edit' => 'Editar roles',
-                    'delete' => 'Eliminar roles',
-                    'manage' => 'Gestionar roles (todos los permisos)'
-                ]
-            ],
-            'configuration' => [
-                'name' => 'Configuraciones',
-                'actions' => [
-                    'view' => 'Ver configuraciones',
-                    'edit' => 'Editar configuraciones',
-                    'manage' => 'Gestionar configuraciones (todos los permisos)'
-                ]
-            ],
-            'notifications' => [
-                'name' => 'Notificaciones',
-                'actions' => [
-                    'view' => 'Ver notificaciones',
-                    'create' => 'Crear notificaciones',
-                    'manage' => 'Gestionar notificaciones (todos los permisos)'
-                ]
-            ],
-            'workflows' => [
-                'name' => 'Workflows',
-                'actions' => [
-                    'view' => 'Ver workflows',
-                    'create' => 'Crear workflows',
-                    'edit' => 'Editar workflows',
-                    'execute' => 'Ejecutar transiciones',
-                    'manage' => 'Gestionar workflows (todos los permisos)'
-                ]
-            ],
-            'security' => [
-                'name' => 'Seguridad',
-                'actions' => [
-                    'view' => 'Ver políticas de seguridad',
-                    'create' => 'Crear políticas de seguridad',
-                    'edit' => 'Editar políticas de seguridad',
-                    'manage' => 'Gestionar seguridad (todos los permisos)'
-                ]
-            ],
-            'audit' => [
-                'name' => 'Auditoría',
-                'actions' => [
-                    'view' => 'Ver logs de auditoría',
-                    'export' => 'Exportar logs',
-                    'manage' => 'Gestionar auditoría (todos los permisos)'
-                ]
-            ]
-        ];
+        // Fallback to new registry service
+        $discoveredModules = $this->permissionRegistry->discoverPermissions();
+        return $this->flattenModulesForView($discoveredModules);
     }
 
     /**

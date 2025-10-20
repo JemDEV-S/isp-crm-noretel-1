@@ -44,10 +44,13 @@ class PermissionService
      */
     public function hasPermission($userId, $permission, $module, $context = [])
     {
-        $cacheKey = "user.{$userId}.permission.{$module}.{$permission}";
+        // Incluir hash del contexto en la clave de cache
+        $contextHash = empty($context) ? 'no-context' : md5(json_encode($context));
+        $cacheKey = "user.{$userId}.permission.{$module}.{$permission}.{$contextHash}";
 
         return Cache::remember($cacheKey, 60, function () use ($userId, $permission, $module, $context) {
-            $user = $this->userRepository->find($userId);
+            // Eager load relationships en una sola query
+            $user = $this->userRepository->findWithPermissions($userId);
 
             foreach ($user->roles as $role) {
                 if (!$role->active) {
@@ -187,15 +190,21 @@ class PermissionService
      */
     public function clearUserPermissionsCache($userId)
     {
+        // Limpiar cache general de permisos
         Cache::forget("user.{$userId}.permissions");
 
-        // También limpiamos las cachés de permisos individuales
-        $user = $this->userRepository->find($userId);
-        $permissions = $this->getUserPermissions($userId);
-
-        foreach ($permissions as $permission) {
-            $cacheKey = "user.{$userId}.permission.{$permission['module']}.{$permission['action']}";
-            Cache::forget($cacheKey);
+        // Para Redis, limpiar usando pattern matching
+        try {
+            if (Cache::getStore() instanceof \Illuminate\Cache\RedisStore) {
+                $redis = Cache::getStore()->connection();
+                $pattern = config('cache.prefix') . "user.{$userId}.permission.*";
+                $keys = $redis->keys($pattern);
+                if (!empty($keys)) {
+                    $redis->del($keys);
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::warning("Could not clear permission cache with pattern: " . $e->getMessage());
         }
     }
 

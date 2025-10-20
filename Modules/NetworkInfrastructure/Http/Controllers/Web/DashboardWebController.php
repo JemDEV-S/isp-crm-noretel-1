@@ -27,13 +27,24 @@ class DashboardWebController extends Controller
 
     public function index()
     {
+        // Nodos
         $nodes = $this->nodeService->getAllNodes();
         $totalNodes = $nodes->count();
+        $activeNodes = $nodes->where('status', 'active')->count();
 
+        // Equipamiento
         $equipment = $this->equipmentService->getAllEquipment();
+        $totalEquipment = $equipment->count();
         $activeEquipment = $equipment->where('status', 'active')->count();
 
-        $openAlerts = $this->alertService->getOpenAlerts()->count();
+        // Alertas
+        $alerts = $this->alertService->getAllAlerts();
+        $openAlerts = $alerts->where('status', 'open')->count();
+        $totalAlerts = $alerts->count();
+        $criticalAlerts = $alerts->where('severity', 'critical')->where('status', 'open')->count();
+        $highAlerts = $alerts->where('severity', 'high')->where('status', 'open')->count();
+        $mediumAlerts = $alerts->where('severity', 'medium')->where('status', 'open')->count();
+        $lowAlerts = $alerts->where('severity', 'low')->where('status', 'open')->count();
 
         // Calcular capacidad promedio
         $averageCapacity = 0;
@@ -46,14 +57,38 @@ class DashboardWebController extends Controller
             $averageCapacity = round($totalCapacityUsed / $totalNodes, 2);
         }
 
-        // Obtener alertas recientes (últimas 5)
-        $recentAlerts = $this->alertService->getAllAlerts()->take(5);
+        // Distribución de nodos por tipo
+        $nodesByType = $nodes->groupBy('node_type')->map(function ($group) {
+            return $group->count();
+        })->toArray();
+
+        // Distribución de equipos por tipo
+        $equipmentByType = $equipment->groupBy('type')->map(function ($group) {
+            return $group->count();
+        })->toArray();
+
+        // Obtener alertas recientes (últimas 10)
+        $recentAlerts = $alerts->sortByDesc('created_at')->take(10);
+
+        // Obtener nodos ordenados por capacidad usada (primeros 10)
+        $nodes = $nodes->sortByDesc(function ($node) {
+            return $node->total_capacity > 0 ? ($node->used_capacity / $node->total_capacity) : 0;
+        })->take(10);
 
         return view('networkinfrastructure::dashboard.index', compact(
             'totalNodes',
+            'activeNodes',
+            'totalEquipment',
             'activeEquipment',
             'openAlerts',
+            'totalAlerts',
+            'criticalAlerts',
+            'highAlerts',
+            'mediumAlerts',
+            'lowAlerts',
             'averageCapacity',
+            'nodesByType',
+            'equipmentByType',
             'recentAlerts',
             'nodes'
         ));
