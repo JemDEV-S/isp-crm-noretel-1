@@ -577,6 +577,50 @@
         @endif
     </ul>
 </div>
+
+                <!-- Módulo Infraestructura de Red -->
+                <div class="sidebar-module-group">
+                    <div class="sidebar-module-title">
+                        <i class="fas fa-network-wired"></i> Infraestructura
+                    </div>
+                    <ul class="nav flex-column">
+                        @if(auth()->user()->canViewModule('network_infrastructure'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('network-infrastructure.dashboard') ? 'active' : '' }}"
+                               href="{{ route('network-infrastructure.dashboard') }}">
+                               <i class="fas fa-chart-line"></i> Dashboard Red
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(auth()->user()->canViewModule('nodes'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('network-infrastructure.nodes.*') ? 'active' : '' }}"
+                               href="{{ route('network-infrastructure.nodes.index') }}">
+                               <i class="fas fa-server"></i> Nodos
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(auth()->user()->canViewModule('network_equipment'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('network-infrastructure.equipment.*') ? 'active' : '' }}"
+                               href="{{ route('network-infrastructure.equipment.index') }}">
+                               <i class="fas fa-network-wired"></i> Equipos
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(auth()->user()->canViewModule('network_alerts'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('network-infrastructure.alerts.*') ? 'active' : '' }}"
+                               href="{{ route('network-infrastructure.alerts.index') }}">
+                               <i class="fas fa-exclamation-triangle"></i> Alertas
+                            </a>
+                        </li>
+                        @endif
+                    </ul>
+                </div>
                 <!-- Módulo Sistema -->
                 <div class="sidebar-module-group">
                     <div class="sidebar-module-title">

@@ -1,0 +1,11 @@
+{
+    "name": "FieldOperations",
+    "alias": "fieldoperations",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\FieldOperations\\Providers\\FieldOperationsServiceProvider"
+    ],
+    "files": []
+}

@@ -3,5 +3,8 @@
     "Customer": true,
     "Services": true,
     "Contract": true,
-    "Billing": true
+    "Billing": true,
+    "Inventory": true,
+    "FieldOperations": true,
+    "NetworkInfrastructure": true
 }

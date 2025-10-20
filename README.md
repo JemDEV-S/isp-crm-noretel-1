@@ -1,66 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🌐 ISP-CRM — Sistema Integral para Proveedores de Internet
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**ISP-CRM** es un sistema modular desarrollado en **Laravel** que centraliza la gestión comercial, técnica y administrativa de empresas proveedoras de servicios de Internet (ISP).  
+Su objetivo es automatizar los procesos de atención al cliente, soporte técnico, facturación, control de red, gestión de personal y análisis de datos, todo en una sola plataforma.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Características Principales
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Arquitectura **modular y escalable**.
+- API RESTful para interoperabilidad entre módulos.
+- Gestión completa de **clientes, servicios, contratos y facturación**.
+- Paneles administrativos con roles y permisos.
+- Control de inventario, soporte técnico y red en tiempo real.
+- Dashboards y reportes analíticos personalizables.
+- Compatible con **MySQL / PostgreSQL**.
+- Autenticación mediante **JWT** y control de acceso granular.
+- Integraciones externas con pasarelas de pago, ERPs o SIGA.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 🧩 Módulos del Sistema
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| N° | Módulo | Descripción |
+|----|---------|-------------|
+| 1 | **Gestión de Clientes** | Administración completa de clientes, documentación, contactos e historial de interacciones. |
+| 2 | **Servicios y Planes** | Catálogo de servicios (Internet, TV, telefonía), reglas de compatibilidad y promociones. |
+| 3 | **Contratos** | Ciclo de vida contractual, servicios contratados, renovaciones y asignaciones técnicas. |
+| 4 | **Operaciones de Campo** | Instalaciones, asignación de técnicos, planificación de rutas y firmas digitales. |
+| 5 | **Inventario y Recursos** | Control de equipos, materiales, stock, garantías y mantenimientos. |
+| 6 | **Soporte Técnico** | Tickets, incidencias, base de conocimiento, SLA y métricas de atención. |
+| 7 | **Infraestructura de Red** | Gestión de nodos, OLTs, equipos de red, monitoreo y alertas. |
+| 8 | **Comercial y Marketing** | Leads, oportunidades, cotizaciones, campañas y reportes de ventas. |
+| 9 | **Facturación y Cobranza** | Facturación automática, pagos, notas de crédito, recordatorios y estados de cuenta. |
+| 10 | **Recursos Humanos** | Empleados, capacitaciones, desempeño, zonas de trabajo y asistencias. |
+| 11 | **Proyectos** | Gestión de proyectos técnicos y de expansión con cronogramas y presupuestos. |
+| 12 | **Analytics y Reportes** | Dashboards de indicadores, métricas operativas y análisis de tendencias. |
+| 13 | **Administración del Sistema** | Configuraciones generales, roles, permisos, logs, integraciones y seguridad. |
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🏗️ Arquitectura del Proyecto
 
-## Laravel Sponsors
+El sistema sigue una arquitectura **limpia y modular**, basada en principios de **Domain-Driven Design (DDD)** y **Clean Architecture**.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+/app
+├── Modules/
+│ ├── Customers/
+│ ├── Services/
+│ ├── Contracts/
+│ ├── FieldOperations/
+│ ├── Inventory/
+│ ├── Support/
+│ ├── Network/
+│ ├── Sales/
+│ ├── Billing/
+│ ├── HumanResources/
+│ ├── Projects/
+│ ├── Analytics/
+│ └── System/
+├── Http/
+│ ├── Controllers/
+│ ├── Middleware/
+│ └── Requests/
+├── Models/
+├── Services/
+├── Repositories/
+├── Observers/
+├── Events/
+├── Jobs/
+└── Providers/
+Cada módulo contiene sus propias capas internas:
+- **Models** → Entidades y relaciones Eloquent  
+- **Controllers** → Lógica de entrada/salida (API)  
+- **Services** → Reglas de negocio  
+- **Repositories** → Acceso a datos  
+- **Requests** → Validación de datos  
+- **Resources** → Formato de respuesta JSON  
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## ⚙️ Requisitos Previos
 
-## Contributing
+Asegúrate de tener instalados los siguientes componentes:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- **PHP** >= 8.2  
+- **Composer** >= 2.x  
+- **MySQL** o **PostgreSQL**  
+- **Node.js** >= 18.x  
+- **NPM** o **Yarn**  
+- **Git**
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

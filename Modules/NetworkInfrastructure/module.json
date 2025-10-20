@@ -1,0 +1,11 @@
+{
+    "name": "NetworkInfrastructure",
+    "alias": "networkinfrastructure",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\NetworkInfrastructure\\Providers\\NetworkInfrastructureServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php ../../artisan module:make-migration create_maintenance_types_table Inventory)",
+      "Bash(php ../../artisan module:make-migration create_equipment_table Inventory)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
