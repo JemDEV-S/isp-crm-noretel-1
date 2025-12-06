@@ -22,7 +22,7 @@ use Modules\Customer\Http\Controllers\LeadController;
 Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(function() {
     // Dashboard
     Route::get('/', 'CustomerDashboardController@index')->name('dashboard');
-    
+
     // Customers - Con permisos granulares
     Route::prefix('customers')->name('customers.')->group(function() {
         // Rutas de creación
@@ -35,9 +35,9 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
             Route::get('/', [CustomerController::class, 'index'])->name('index');
             Route::get('/{id}', [CustomerController::class, 'show'])->name('show')->where('id', '[0-9]+');
         });
-        
-        
-        
+
+
+
         // Rutas de edición
         Route::middleware('permission:customers,edit')->group(function() {
             Route::get('/{id}/edit', [CustomerController::class, 'edit'])->name('edit');
@@ -45,13 +45,13 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
             Route::post('/{id}/activate', [CustomerController::class, 'activate'])->name('activate');
             Route::post('/{id}/deactivate', [CustomerController::class, 'deactivate'])->name('deactivate');
         });
-        
+
         // Rutas de eliminación
         Route::middleware('permission:customers,delete')->group(function() {
             Route::delete('/{id}', [CustomerController::class, 'destroy'])->name('destroy');
         });
     });
-    
+
     // Documents - Con permisos granulares
     Route::prefix('documents')->name('documents.')->group(function() {
            // Rutas de creación
@@ -67,22 +67,22 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
             Route::get('/{id}/download', [DocumentController::class, 'download'])->name('download');
             Route::get('/{id}/version/{versionId}/download', [DocumentController::class, 'downloadVersion'])->name('download-version');
         });
-        
-     
-        
+
+
+
         // Rutas de edición
         Route::middleware('permission:customers,edit')->group(function() {
             Route::get('/{id}/edit', [DocumentController::class, 'edit'])->name('edit');
             Route::put('/{id}', [DocumentController::class, 'update'])->name('update');
             Route::post('/{id}/status', [DocumentController::class, 'changeStatus'])->name('change-status');
         });
-        
+
         // Rutas de eliminación
         Route::middleware('permission:customers,delete')->group(function() {
             Route::delete('/{id}', [DocumentController::class, 'destroy'])->name('destroy');
         });
     });
-    
+
     // Interactions - Con permisos granulares
     Route::prefix('interactions')->name('interactions.')->group(function() {
         // Rutas de creación
@@ -95,9 +95,9 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
             Route::get('/', [InteractionController::class, 'index'])->name('index');
             Route::get('/{id}', [InteractionController::class, 'show'])->name('show');
         });
-        
-        
-        
+
+
+
         // Rutas de edición
         Route::middleware('permission:customers,edit')->group(function() {
             Route::get('/{id}/edit', [InteractionController::class, 'edit'])->name('edit');
@@ -105,13 +105,13 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
             Route::post('/{id}/follow-up', [InteractionController::class, 'markForFollowUp'])->name('mark-follow-up');
             Route::post('/{id}/unfollow-up', [InteractionController::class, 'unmarkForFollowUp'])->name('unmark-follow-up');
         });
-        
+
         // Rutas de eliminación
         Route::middleware('permission:customers,delete')->group(function() {
             Route::delete('/{id}', [InteractionController::class, 'destroy'])->name('destroy');
         });
     });
-    
+
     // Leads - Con permisos granulares
     Route::prefix('leads')->name('leads.')->group(function() {
          // Rutas de creación
@@ -124,9 +124,9 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
             Route::get('/', [LeadController::class, 'index'])->name('index');
             Route::get('/{id}', [LeadController::class, 'show'])->name('show');
         });
-        
-       
-        
+
+
+
         // Rutas de edición
         Route::middleware('permission:customers,edit')->group(function() {
             Route::get('/{id}/edit', [LeadController::class, 'edit'])->name('edit');
@@ -135,7 +135,7 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
             Route::post('/{id}/convert', [LeadController::class, 'convert'])->name('convert');
             Route::post('/{id}/status', [LeadController::class, 'changeStatus'])->name('change-status');
         });
-        
+
         // Rutas de eliminación
         Route::middleware('permission:customers,delete')->group(function() {
             Route::delete('/{id}', [LeadController::class, 'destroy'])->name('destroy');
@@ -147,12 +147,12 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
         Route::middleware('permission:customers,create')->group(function() {
             Route::post('/', [AddressController::class, 'store'])->name('store');
         });
-        
+
         // Routes de edición
         Route::middleware('permission:customers,edit')->group(function() {
             Route::put('/{id}', [AddressController::class, 'update'])->name('update');
         });
-        
+
         // Routes de eliminación
         Route::middleware('permission:customers,delete')->group(function() {
             Route::delete('/{id}', [AddressController::class, 'destroy'])->name('destroy');
@@ -164,12 +164,12 @@ Route::prefix('customer')->middleware(['auth'])->name('customer.')->group(functi
         Route::middleware('permission:customers,create')->group(function() {
             Route::post('/', [EmergencyContactController::class, 'store'])->name('store');
         });
-        
+
         // Rutas de edición
         Route::middleware('permission:customers,edit')->group(function() {
             Route::put('/{id}', [EmergencyContactController::class, 'update'])->name('update');
         });
-        
+
         // Rutas de eliminación
         Route::middleware('permission:customers,delete')->group(function() {
             Route::delete('/{id}', [EmergencyContactController::class, 'destroy'])->name('destroy');
